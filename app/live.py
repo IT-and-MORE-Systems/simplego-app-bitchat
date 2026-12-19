@@ -10,7 +10,7 @@ codec=Path(shutil.which('ffmpeg')).resolve()
 (out/'codec.h').write_text('#define CODEC L'+json.dumps(str(codec))+'\n')
 nav=['-I'+str(ui.parents[2]/'components/simplego_core/include'),'-I'+str(Path(os.environ['IDF_PATH'])/'components/esp_common/include'),'-I'+str(Path(os.environ['P4_BUILD'])/'config')]
 for mock in ((True,) if "--mock" in sys.argv else (False,True)):
-    exe=out/'adapter-tests.exe' if mock else root/'SimpleGo-Bitchat-COM6.exe'
+    exe=out/'adapter-tests.exe' if mock else root/'SimpleGo-Bitchat-Live.exe'
     sp.run(['gcc',*flags,*nav,'-DPREVIEW','-DLIVE','-Ibuild',*(['-DBRIDGE_TEST'] if mock else []),
         '-Wno-deprecated-declarations','-Wall','-Werror=implicit-function-declaration','app.c','page.c','phone_adapter.c',
         'desktop.c','bridge/live.c','build/ui.a','-static','-mwindows','-lgdi32','-lwinmm','-lbcrypt','-lcrypt32','-lcomdlg32','-o',exe],check=True)

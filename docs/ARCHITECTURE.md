@@ -9,7 +9,7 @@ SimpleGo Bitchat is a BLE mesh messaging App. It is split into a shared service,
 | Service component `simplego_bitchat` | gatt_s3/nx/inputs/components/simplego_bitchat | S3 and P4 | Packet handling, Noise sessions, assembly, media |
 | Media overlay | gatt_s3/nx/media | S3 | JPEG and M4A handling, limits |
 | S3 bridge | app/bridge | ESP32-S3 (T-Deck Plus) | Native NimBLE peripheral and a USB console to the host |
-| Windows application | app/desktop.c, app/live.py | Windows PC | LVGL page, COM6 provider, native file picker |
+| Windows application | app/desktop.c, app/live.py | Windows PC | LVGL page, COM-port provider, native file picker |
 | P4 adapter | app/phone_adapter.c, app/p4 | ESP32-P4 (SimpleGo Phone) | Same controller with a host-owned lifecycle, Hosted HCI |
 | LVGL page | app/page.c, app/app.c | Windows and P4 | Participant list, history, drafts, attachments |
 

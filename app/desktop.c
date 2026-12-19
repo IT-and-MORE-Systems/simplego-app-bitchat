@@ -137,7 +137,7 @@ int WINAPI WinMain(HINSTANCE inst,HINSTANCE prev,LPSTR args,int show){
 #ifdef LIVE
     if(!live_init())return 2;
     render();if(testing)return live_test();
-    const wchar_t *caption=L"SimpleGo  /  Bitchat    ·    COM6";
+    const wchar_t *caption=L"SimpleGo  /  Bitchat    ·    USB";
 #else
     preview_init();start_app();render();if(testing)return tests();
     const wchar_t *caption=L"SimpleGo  /  Bitchat    ·    Offline-Vorschau";

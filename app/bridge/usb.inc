@@ -1,4 +1,4 @@
-// Windows worker only. Exclusive COM6, no device enumeration, no reset commands.
+// Windows worker only. Exclusive serial port from the user setting, no device enumeration, no reset commands.
 #include <bcrypt.h>
 #include <wincrypt.h>
 static HANDLE port=INVALID_HANDLE_VALUE;
@@ -45,12 +45,34 @@ static void disconnect(void){
     alg=NULL;aes=NULL;SecureZeroMemory(cookie,16);seq=0;
 }
 #ifndef BRIDGE_TEST
+// The serial port is a user setting: environment variable SIMPLEGO_BITCHAT_PORT (for example COM3),
+// or the first line of the git-ignored file bitchat_port.local in the working directory.
+// Only the form COM<1..255> is accepted. There is no default and no device enumeration.
+static bool port_path(wchar_t *out,size_t n){
+    wchar_t name[16]={0};
+    DWORD got=GetEnvironmentVariableW(L"SIMPLEGO_BITCHAT_PORT",name,16);
+    if(got==0||got>=16){
+        FILE *f=_wfopen(L"bitchat_port.local",L"r");
+        if(!f)return false;
+        wchar_t line[16]={0};
+        bool ok=fgetws(line,16,f)!=NULL;fclose(f);
+        if(!ok)return false;
+        size_t k=0;while(line[k]&&line[k]!=L'\r'&&line[k]!=L'\n'&&k<15){name[k]=line[k];k++;}
+        name[k]=0;
+    }
+    if(wcsncmp(name,L"COM",3)!=0||!name[3]||wcslen(name)>6)return false;
+    int v=0;for(const wchar_t *p=name+3;*p;p++){if(*p<L'0'||*p>L'9')return false;v=v*10+(*p-L'0');}
+    if(v<1||v>255)return false;
+    return swprintf(out,n,L"\\\\.\\%ls",name)>0;
+}
 static bool open_usb(void){
     uint8_t key[32]={0};
     bool ok=secret(L"pair.dpapi",key)&&init_crypto(key);
     SecureZeroMemory(key,sizeof key);
     if(!ok)return false;
-    port=CreateFileW(L"\\\\.\\COM6",GENERIC_READ|GENERIC_WRITE,0,NULL,OPEN_EXISTING,0,NULL);
+    wchar_t path[32];
+    if(!port_path(path,32))return false;
+    port=CreateFileW(path,GENERIC_READ|GENERIC_WRITE,0,NULL,OPEN_EXISTING,0,NULL);
     if(port==INVALID_HANDLE_VALUE)return false;
     DCB c={.DCBlength=sizeof c,.BaudRate=115200,.fBinary=1,.ByteSize=8,.Parity=NOPARITY,
            .StopBits=ONESTOPBIT,.fDtrControl=DTR_CONTROL_DISABLE,.fRtsControl=RTS_CONTROL_DISABLE};

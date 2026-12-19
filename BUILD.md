@@ -15,11 +15,20 @@ Run from the repository root. This is a source distribution. Local SDKs, the pri
 
 Set LVGL_DIR to the LVGL source root, SIMPLEGO_UI to SimpleGo/devices/esp32p4_jc4880/ui, IDF_PATH to the IDF checkout and P4_BUILD to a configured four-slot P4 build directory containing config/sdkconfig.h. Keep these paths outside Git. Use the actual matching Phone sources. The config must provide the navigation header dependencies. Use normal Python with assertions enabled.
 
+## Serial port setting (Windows application)
+
+The live application has no built-in port. Set it before you start it, either with an environment variable or with a local file that Git ignores:
+
+```powershell
+$env:SIMPLEGO_BITCHAT_PORT = 'COM3'      # your T-Deck's port, form COM1 to COM255
+# or, in the working directory: a file bitchat_port.local with the line COM3
+```
+
 ## Windows
 
 - Run `python -B app/desktop.py` for the offline preview and its headless LVGL test.
 - Run `python -B app/live.py --mock` for the hardware-free USB protocol and device buffer tests.
-- Run `python -B app/live.py` to build SimpleGo-Bitchat-COM6.exe and run its offline preflight. Preflight requires the two local DPAPI files. Generated codec.h contains the local FFmpeg path. Keep the executable local.
+- Run `python -B app/live.py` to build SimpleGo-Bitchat-Live.exe and run its offline preflight. Preflight requires the two local DPAPI files. Generated codec.h contains the local FFmpeg path. Keep the executable local.
 - The current authorized workstation already has its pairing. Do not regenerate or overwrite it. A new workstation needs separate provisioning. On a fresh Windows build host, `python -B app/bridge/pair_local.py` prepares a local random USB secret and private include. `python -B app/bridge/pin.py` imports a separately verified Android reference and checks a distinct negative reference with hidden input. Neither value belongs in a command line or commit. A fresh pairing does not authenticate to an already installed image.
 
 ## S3 source build

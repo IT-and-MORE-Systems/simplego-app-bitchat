@@ -261,7 +261,7 @@ void render(void){
     lv_obj_remove_flag(root,LV_OBJ_FLAG_SCROLLABLE);
     label(root,24,13,220,small,GOLD,"SimpleGo");
 #ifdef LIVE
-    label(root,365,13,110,small,GOLD,"COM6");
+    label(root,365,13,110,small,GOLD,"USB");
 #elif defined(PREVIEW)
     label(root,365,13,110,small,MUTED,"VORSCHAU");
 #endif

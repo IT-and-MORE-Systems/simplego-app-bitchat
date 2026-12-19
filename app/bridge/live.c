@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 #define WIN32_LEAN_AND_MEAN
 #include <windows.h>
+#include <stdio.h>
+#include <wchar.h>
 #include <stdatomic.h>
 #include "app.h"
 #include "protocol.h"
@@ -37,12 +39,12 @@ bool live_media_allowed(const uint8_t *fp){
 bool live_known(const uint8_t *fp){return matches(fp);}
 const char *live_status(void){
     switch(reason){
-    case 1:return "COM6 nicht verfügbar";
+    case 1:return "USB-Port nicht verfügbar";
     case 2:return "USB-Brücke nicht bereit";
     case 3:return "OFF unbestätigt";
     case 4:return "Mesh ist aus";
     case 5:return "Referenz fehlt";
-    default:return "COM6 getrennt";
+    default:return "USB getrennt";
     }
 }
 static uint64_t utc(void){

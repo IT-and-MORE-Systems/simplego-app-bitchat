@@ -1,6 +1,6 @@
 # SimpleGo Bitchat application
 
-See [the build guide](../BUILD.md) and [COM6 provider](bridge/README.md).
+See [the build guide](../BUILD.md) and [COM-port provider](bridge/README.md).
 
 ## Run the application preview
 
@@ -11,7 +11,7 @@ Build and open SimpleGo-Bitchat.exe on Windows. The native 480 × 800 LVGL page 
 - In an authenticated private conversation use + to submit a synthetic JPEG or a short MP4 test note. Click a picture to decode it or an audio row to play the preview tone. The desktop provider uses the verified lab fixtures and a PCM rendition of the same tone. It does not record, open real user files or contact a peer.
 - F6 changes the simulated reachability of Mira. F8 locks the application. Unlock is simulated on the desktop. Restart is explicit. Lock, stop and page destruction clear transient data. They do not erase the sealed device identity.
 
-The desktop transport intentionally generates synthetic peer, proof and receipt events. These are not new interoperability results. The Windows executable imports only system libraries. See [live evidence](connected/LIVE.md) for the separate COM6 run.
+The desktop transport intentionally generates synthetic peer, proof and receipt events. These are not new interoperability results. The Windows executable imports only system libraries. See [live evidence](connected/LIVE.md) for the separate lab run.
 
 ## Phone integration
 
