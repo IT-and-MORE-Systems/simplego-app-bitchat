@@ -54,3 +54,13 @@ app/p4/imports.txt
 !app/connected/reconnected.jpg
 !app/connected/reconnect-reply.jpg
 !app/connected/off.jpg
+# Local settings and keys (never commit)
+sdkconfig.local
+*.local
+# Editor and OS
+.vscode/
+.idea/
+*.swp
+.DS_Store
+Thumbs.db
+!.github/assets/*.png
