@@ -1,29 +1,81 @@
-# SimpleGo Bitchat
+<p align="center"><img src=".github/assets/simplego_app_bitchat_banner.png" alt="SimpleGo Bitchat" width="100%"></p>
 
-Private source snapshot of the LVGL application, Windows COM6 provider, ESP32-S3 bridge and ESP32-P4 Hosted integration. See the [build guide](BUILD.md), [Phone integration contract](app/README.md), [USB provider](app/bridge/README.md) and [sanitized test record](app/connected/LIVE.md).
+<h1 align="center">SimpleGo Bitchat</h1>
 
-## Architecture
+<p align="center">
+  <strong>A Bluetooth mesh messaging App for SimpleGo Phone.</strong><br>
+  Public and private text, voice notes and images over BLE, on dedicated hardware.
+</p>
 
-- The LVGL page in [app/page.c](app/page.c) uses the SimpleGo Phone theme, navigation and fonts. [app/app.c](app/app.c) owns the participant list, bounded history, drafts, attachment lifecycle and delivery transitions. One producer posts events to the UI task. The transport is independent of SimpleX.
-- The [Windows application](app/desktop.c) selects exactly one provider at link time. The preview has synthetic peers and media. The live application starts disconnected, uses only COM6 and never links the preview. The USB worker carries sequenced AES-GCM frames with a session cookie. The device lease expires after eight seconds without traffic. Loss of USB leaves OFF unconfirmed. Never replay an uncertain send.
-- [S3](app/bridge/main.c) uses the shared [service](gatt_s3/nx/inputs/components/simplego_bitchat), the [media overlay](gatt_s3/nx/media/overlay_src), the native NimBLE peripheral and the USB console. One incoming Android connection carries writes and notifications. A route change clears peer state and requires a fresh authenticated session. The authorized Android reference is separate from the USB pairing secret.
-- [P4](app/phone_adapter.c) uses the same controller with a host-owned lifecycle and [Hosted HCI](gatt_s3/nx/inputs/components/simplego_bitchat/port/bc_hosted.inc). The Phone owns SDIO, Wi-Fi, sealed storage and resource admission. Bitchat stops its own service. [Media callbacks](app/media_port.c) use bounded handles. The host must clear display buffers on lock.
-- Private media requires authenticated peer state, capability bit 8 and current Noise proof. An encrypted 0x11 packet carries inner 0x20 media. No plaintext fallback. Public submission and media handoff do not mean the recipient read the content.
+<p align="center">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/License-AGPL--3.0-blue.svg" alt="License"></a>
+  <img src="https://img.shields.io/badge/version-0.1.0--alpha-orange.svg" alt="Version">
+  <img src="https://img.shields.io/badge/platform-ESP32--S3%20%7C%20ESP32--P4-lightgrey.svg" alt="Platform">
+  <a href="https://simplego.dev"><img src="https://img.shields.io/badge/web-simplego.dev-blue.svg" alt="Website"></a>
+</p>
 
-## Verified baseline
+---
 
-The prior COM6 run used the 723,776-byte application on a T-Deck Plus and official Bitchat Android 2.2.0. The earlier 730,000-byte image was a fixture console. The [pre-installation audit](app/bridge/candidate.json) records the build before deployment. The [comparison receipt](app/connected/COMPARE_OK.json) and [completion receipt](app/connected/FINISHED.json) record the subsequent installation.
+## What it is
 
-[Participant](app/connected/participant.jpg) · [Public exchange](app/connected/public.jpg) · [Private exchange](app/connected/private.jpg) · [Media](app/connected/both-directions.jpg) · [Decoded test image](app/connected/jpeg.jpg) · [Reconnection](app/connected/reconnect-reply.jpg) · [OFF](app/connected/off.jpg)
+SimpleGo Bitchat is an App for the SimpleGo Phone (ESP32-P4). It talks to the Bitchat BLE mesh and is built to interoperate with the official Bitchat Android app. Bitchat is a third-party project and protocol; we are not affiliated with it (see [docs/TRADEMARK.md](docs/TRADEMARK.md)).
 
-The previous offline integration run passed 470 checks with 10 released handles. Eight consecutive adapter runs passed. Source packaging did not repeat hardware tests.
+## State, in plain words
 
-## Remaining work
+Alpha. It works with real hardware on the lab setup: an ESP32-S3 (T-Deck Plus) as BLE bridge, a Windows application, and the official Bitchat Android 2.2.0. In that run, public and private text, an image and a voice note went both ways, and the connection recovered after a Bluetooth restart.
 
-- Integrate the P4 archive into the Phone launcher, bind production storage and policy, link and measure on target. The [RV32 audit](app/p4/audit.json) recorded 87,544 external static bytes. Archive size is not flash usage.
-- The S3 lab identity is volatile across resets. The COM6 provider supports one pinned private peer. Multi-hop operation and iOS are outside this verified baseline.
-- Private text is limited to 255 UTF-8 bytes and public text to 1,024. JPEG and M4A are limited to 15 KiB. Windows selects existing voice files. The return voice test used system-muted silence.
-- Bulk automated text insertion did not populate the desktop composer. Individual key events worked. The bridge confirms released grants at OFF but does not export live heap or stack measurements.
-- Only sanitized evidence and synthetic fixtures belong in Git. Never publish device identities, local pairing files, private captures, firmware binaries, memory dumps or backup material.
+**Not done yet:**
 
-License and third-party notices are in [LICENSE](LICENSE) and [app/licenses](app/licenses).
+- The P4 build is not yet part of the Phone launcher. Production storage and policy are not bound, and it has not been linked and measured on the target.
+- The S3 lab identity is volatile across resets.
+- The Windows side supports one pinned private peer.
+- Multi-hop operation and iOS are not part of the verified baseline.
+- Text limits: 255 UTF-8 bytes private, 1,024 public. JPEG and M4A: 15 KiB.
+- It has not been security-audited.
+
+## Supported devices
+
+| Role | Device |
+|---|---|
+| BLE bridge (lab) | LilyGo T-Deck Plus (ESP32-S3) |
+| App host (target) | SimpleGo Phone (ESP32-P4, Bluetooth through ESP32-C6 Hosted HCI) |
+| Lab host | Windows PC with a COM port provider |
+| Interop peer | Official Bitchat Android 2.2.0 |
+
+## Build
+
+See [BUILD.md](BUILD.md). It needs ESP-IDF 6.1.1, Python 3.13 and LVGL 9.6.1. The repository is a source distribution: local SDKs, the Phone UI tree, signing material and pairing files are not included.
+
+## Documentation
+
+| Document | Content |
+|---|---|
+| [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | Parts, data flow, trust boundaries |
+| [docs/OVERVIEW.md](docs/OVERVIEW.md) | Technical overview and verified baseline |
+| [BUILD.md](BUILD.md) | Build and verification |
+| [docs/LEGAL.md](docs/LEGAL.md) | Legal documents and third-party licences |
+| [docs/DISCLAIMER.md](docs/DISCLAIMER.md) | Disclaimer (EN/DE) |
+| [docs/TRADEMARK.md](docs/TRADEMARK.md) | Trademarks (EN/DE) |
+| [SECURITY.md](SECURITY.md) | Reporting vulnerabilities |
+| [CONTRIBUTING.md](CONTRIBUTING.md) | How to contribute |
+
+## License
+
+| Part | Licence |
+|---|---|
+| Software | [GNU AGPL-3.0](LICENSE) |
+| Third-party components | see [docs/LEGAL.md](docs/LEGAL.md) |
+
+## Acknowledgments
+
+[Bitchat](https://github.com/permissionlesstech/bitchat) for the protocol, [LVGL](https://lvgl.io), [Espressif](https://www.espressif.com) (ESP-IDF, NimBLE, ESP-Hosted), [libsodium](https://libsodium.org), [TJpgDec](https://elm-chan.org/fsw/tjpgd/), Inter and Space Grotesk fonts.
+
+---
+
+<p align="center">
+  <i>SimpleGo is an independent open-source project by IT &amp; MORE Systems, Recklinghausen, Germany.</i><br>
+  <i>Bitchat is a third-party project and protocol, named here only to describe interoperability.</i><br>
+  <i>It is not affiliated with or endorsed by any third party. See <a href="docs/DISCLAIMER.md">docs/DISCLAIMER.md</a> for full legal notices.</i>
+</p>
+
+<p align="center"><strong>SimpleGo - Encrypted messaging on dedicated hardware.</strong></p>
