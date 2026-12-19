@@ -1,0 +1,15 @@
+version: "0.3.0"
+description: "SimpleGo Bitchat BLE mesh service, Step 3"
+dependencies:
+  idf: ">=6.1.1,<6.2"
+  espressif/libsodium:
+    version: "==1.0.22~1"
+    require: private
+  espressif/zlib:
+    version: "==1.4.0"
+    require: private
+  espressif/esp_hosted:
+    version: "==3.1.0"
+    require: private
+    rules:
+      - if: "target == esp32p4"

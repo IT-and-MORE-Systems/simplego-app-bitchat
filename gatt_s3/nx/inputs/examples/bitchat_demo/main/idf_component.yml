@@ -1,0 +1,9 @@
+dependencies:
+  idf: "==6.1.1"
+  espressif/libsodium:
+    version: "==1.0.22~1"
+    require: private
+  espressif/esp_hosted:
+    version: "==3.1.0"
+    rules:
+      - if: "target == esp32p4"

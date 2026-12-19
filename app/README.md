@@ -1,0 +1,26 @@
+# SimpleGo Bitchat application
+
+See [the build guide](../BUILD.md) and [COM6 provider](bridge/README.md).
+
+## Run the application preview
+
+Build and open SimpleGo-Bitchat.exe on Windows. The native 480 × 800 LVGL page uses the Phone's Inter and Space Grotesk bitmap fonts, dark design tokens and gold action style. It opens through the same page definition, controller, LVGL timer and Phone adapter as the target module. No installer, server, USB device or network is needed.
+
+- Select the public mesh or a nearby contact. Type using the PC keyboard and press Enter or click Senden. Drag the list to scroll. Escape navigates back.
+- Mira begins with a simulated authenticated session. Jonas and Nika demonstrate first-message session establishment. Public messages stop at local submission. Private text can advance to delivered and read. No media submission implies an authenticated delivery receipt.
+- In an authenticated private conversation use + to submit a synthetic JPEG or a short MP4 test note. Click a picture to decode it or an audio row to play the preview tone. The desktop provider uses the verified lab fixtures and a PCM rendition of the same tone. It does not record, open real user files or contact a peer.
+- F6 changes the simulated reachability of Mira. F8 locks the application. Unlock is simulated on the desktop. Restart is explicit. Lock, stop and page destruction clear transient data. They do not erase the sealed device identity.
+
+The desktop transport intentionally generates synthetic peer, proof and receipt events. These are not new interoperability results. The Windows executable imports only system libraries. See [live evidence](connected/LIVE.md) for the separate COM6 run.
+
+## Phone integration
+
+The read-only reference was SimpleGo/devices/esp32p4_jc4880, specifically ui/ui_apps.h, ui/ui_nav.h, ui/theme, ui/fonts, ui/screens/ui_conv.c and app/p4_broker.h. The available Phone tree uses compiled-in app records. It exposes no Bitchat slot or stable third-party registration entry. The local adapter uses ui_page_def_t with push navigation, UI_GO_OFF, a 120 ms LVGL poll and the real build/destroy/back callbacks. It does not fabricate an installed record. The shared navigation header includes the core event type. Neither transport nor messaging calls SimpleX.
+
+The P4 archive is one relocatable RISC-V module. It includes the application, the verified component with the local media handoff, the non-instrumented Hosted radio port and the Phone adapter. [Public interface](p4/phone_app.h) · [ABI header](p4/simplego_bitchat.h) · External imports are emitted at build time · [Audit](p4/audit.json)
+
+1. Register simplego.bitchat in the Phone's profile-aware app records and launcher. Call bitchat_open with the active profile provider on the LVGL task. This opens a stopped page. Bind profile lock and deactivation to bitchat_lock. Call bitchat_unlock only after successful host authentication for the same profile. For a profile change, close the page and wait for bitchat_quiescent before replacing providers. Keep providers alive through shutdown and any explicit sealed identity removal. Navigation snapshots and display buffers are owned and sanitized by the shell.
+2. Supply the sealed namespace, full fingerprint and signing-key policy, capability commit, trusted UTC, entropy check, BLE lease and memory broker via BitchatPhone. The application owns the service event callbacks. The worker must stay below LVGL priority. Wi-Fi and SDIO remain under Hosted owner control. Start and stop are asynchronous. Network shutdown is complete only at OFF. The application is a singleton with a single service producer. Queue overflow fails closed.
+3. Connect the picker, recorder, authenticated media store and audio player. Capture bitchat_picker_ticket synchronously inside pick. Complete on the UI task with bitchat_picked and the same ticket, kind and a unique owned handle, or zero on cancellation. Store copies bytes before returning. Borrowed data stays valid through the UI call. Release must dispose of temporary data securely. Cancel must stop pending picks and playback. Service-side store and commit callbacks must be thread-safe and nonblocking. Provide bounded storage for up to 32 history entries plus 16 pending events. Release on eviction, lock and stop. A single pending outbound media copy is limited to 15,360 bytes. The worker verifies current-generation proof and bit 8 on the wire. The receive handoff carries the authenticated full sender fingerprint rather than relying on the visible page. No plaintext fallback exists.
+4. Rebuild against the final Phone LVGL configuration and link exactly once with the dependencies in imports.txt. The compile audit used LVGL 9.6.1, the actual navigation headers, IDF 6.1.1, Hosted 3.1.0 and the four-slot P4 build database. Enable the keyboard and bundled BGR888 TJpgDec. Map and zero .ext_ram.bss in PSRAM. The application reserves 87,544 external static bytes. The JPEG view accepts baseline images up to 2048 × 2048, allocates a maximum 320 × 320 RGB565 buffer plus 4 KiB scratch via LVGL and clears them after use. Budget LVGL objects, media storage and the service separately. Confirm final linker placement, GUI responsiveness, stack high-water marks and lock cleanup on the integrated target. The archive size is not a flash measurement.
+

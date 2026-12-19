@@ -1,0 +1,9 @@
+{
+  "byte_exact": true,
+  "port": "COM6",
+  "readback": 733184,
+  "table_exact": true,
+  "unchanged_tail": 1216,
+  "utc": "2026-12-19T10:32:19+00:00",
+  "written": 724992
+}

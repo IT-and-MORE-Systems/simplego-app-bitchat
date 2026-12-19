@@ -1,0 +1,27 @@
+{
+  "machine": "RV32",
+  "idf": "6.1.1",
+  "hosted": "3.1.0",
+  "archive_bytes": 386352,
+  "external_bss": 87544,
+  "sha256": "7d791c1fc792793e1f030300404cc0286102eafab0f5488d1856392c516cbb91",
+  "verified": [
+    "bitchat_open",
+    "bitchat_lock",
+    "bitchat_unlock",
+    "bitchat_quiescent",
+    "bitchat_picker_ticket",
+    "bitchat_picked",
+    "ui_tick",
+    "render",
+    "receive_file",
+    "pm_accept",
+    "pm_prepare",
+    "bc_direct_receive",
+    "sgbc_start",
+    "sgbc_stop",
+    "sgbc_send_private",
+    "sgbc_send_public"
+  ],
+  "phone_link": false
+}

@@ -1,0 +1,57 @@
+menu "SimpleGo Bitchat mesh"
+    config SGBC_ASSEMBLY_SLOTS
+        int "Concurrent fragment assemblies"
+        range 1 8
+        default 8
+        help
+            Each slot reserves a 16 KiB frame and fragment metadata inside
+            the caller-owned state. Allocate this state in PSRAM only.
+    config SGBC_ASSEMBLIES_PER_SENDER
+        int "Concurrent assemblies from a single sender"
+        range 1 SGBC_ASSEMBLY_SLOTS
+        default 1 if SGBC_ASSEMBLY_SLOTS = 1
+        default 2
+        help
+            Bound interference by one claimed sender across incoming links.
+            The limit does not authenticate the sender of a fragment.
+    config SGBC_SESSIONS
+        int "Concurrent Noise peers"
+        range 1 8
+        default 8
+        help
+            Each slot contains an active Noise transport and a separate
+            handshake candidate. Keep the table in internal byte memory.
+            Sessions are volatile and must never be serialized.
+    config SGBC_SERVICE
+        bool "Build the asynchronous Bitchat service and NimBLE adapter"
+        default y if BT_NIMBLE_ENABLED
+        default n
+        help
+            Select this with the board BLE and PSRAM profile. Disable only
+            for the isolated protocol link check without a radio stack.
+    if SGBC_SERVICE
+    config SGBC_TEST_INBOUND_ONLY
+        bool "Diagnostic single-link peripheral only"
+        depends on IDF_TARGET_ESP32S3
+        default n
+        help
+            Advertise until one incoming BLE link is accepted. Do not scan
+            or initiate a connection. Exchange writes and notifications on
+            the same link. The session and assembly limits are independent.
+    config SGBC_WORKER_STACK
+        int "Internal worker stack in bytes"
+        range 8192 16384
+        default 8192
+    config SGBC_BT_INTERNAL_RESERVE
+        int "Additional internal broker reservation in bytes"
+        range 0 30000
+        default 12288
+    config SGBC_BT_EXTERNAL_RESERVE
+        int "Additional PSRAM broker reservation in bytes"
+        range 0 140000
+        default 65536
+        help
+            Include allocations outside the worker (NimBLE, Hosted and
+            providers). Measure actual use. A grant is not a heap quota.
+    endif
+endmenu
